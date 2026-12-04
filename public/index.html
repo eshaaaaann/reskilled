@@ -57,7 +57,7 @@
         }
 
         *, *::before, *::after { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
         body {
             margin: 0;
@@ -81,7 +81,7 @@
         .i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
 
         /* ---------- Shader field (behind everything) ---------- */
-        #field { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+        #field { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
         .no-gl #field { display: none; }
         .no-gl body { background: radial-gradient(80vw 60vh at 70% 0%, rgba(74, 55, 160, .35), transparent 70%), var(--bg); }
 
@@ -121,7 +121,7 @@
             backdrop-filter: blur(16px) saturate(140%);
         }
         body.is-scrolled nav { background: rgba(14, 13, 20, .86); }
-        nav:has(.nav-links.open) { background: rgba(22, 21, 30, .96); }
+        nav:has(.nav-links.open) { background: rgba(22, 21, 30, .97); }
         .logo {
             margin-right: auto;
             font-family: var(--display);
@@ -660,7 +660,9 @@
         .course-card.is-highlight { border-color: var(--accent); }
         @media (prefers-reduced-motion: reduce) { .chat-panel { animation: none; } }
         @media (max-width: 560px) {
-            .chat-launcher { right: 16px; bottom: 16px; }
+            .chat-launcher { right: 16px; bottom: 16px; width: 52px; height: 52px; padding: 0; justify-content: center; border-radius: 50%; }
+            .chat-launcher span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+            .chat-launcher .i { width: 22px; height: 22px; }
             .chat-panel { right: 8px; left: 8px; bottom: 8px; width: auto; height: min(640px, calc(100vh - 16px)); }
         }
 
@@ -689,10 +691,19 @@
             .impact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 920px) {
-            nav { flex-wrap: wrap; height: auto; min-height: 60px; padding: 10px 10px 10px 20px; }
+            nav { gap: 12px; padding: 0 10px 0 20px; }
             .menu-toggle { display: grid; order: 2; }
             .auth-buttons { order: 1; }
-            .nav-links { order: 3; display: none; width: 100%; flex-direction: column; align-items: stretch; gap: 2px; padding: 8px 0 4px; border-top: 1px solid var(--line); }
+            /* The menu opens as a panel under the bar, so the bar itself never wraps. */
+            .nav-links {
+                position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+                display: none; flex-direction: column; align-items: stretch; gap: 2px;
+                padding: 8px;
+                border-radius: var(--r-panel);
+                background: rgba(22, 21, 30, .97);
+                border: 1px solid var(--line-strong);
+                box-shadow: 0 16px 40px -16px rgba(0, 0, 0, .8);
+            }
             .nav-links.open { display: flex; }
             .nav-links a { height: 44px; }
             .user-area > span { display: none; }
@@ -709,8 +720,17 @@
         }
         @media (max-width: 560px) {
             :root { --shell: calc(100% - 32px); }
-            nav { top: 8px; }
-            .auth-buttons .btn-register { padding: 0 12px; }
+            nav { top: 8px; height: 56px; gap: 8px; padding: 0 8px 0 16px; }
+            .logo { font-size: 17px; }
+            .auth-buttons { gap: 4px; }
+            .auth-buttons .btn { padding: 0 12px; }
+            .auth-buttons .btn-login { padding: 0 8px; }
+            .menu-toggle { width: 36px; height: 36px; }
+            .page { padding-top: 76px; }
+            .hero { padding-top: 32px; }
+            .hero h1 { font-size: 32px; line-height: 1.1; }
+            .hero-copy > p, .section-lead, .section-close, .cta p { font-size: 16px; line-height: 26px; }
+            footer { padding-bottom: 96px; }
             .section { padding: 64px 0; }
             .impact-grid { grid-template-columns: 1fr; gap: 24px; }
             .hero-buttons .btn { flex: 1 1 auto; }
@@ -1037,7 +1057,7 @@
         <button class="btn btn-register" onclick="downloadCert()">Download certificate (PNG)</button>
     </div></div>
 
-    <button class="chat-launcher" id="chatLauncher" aria-expanded="false" aria-controls="chatPanel" onclick="setChatOpen(true)">
+    <button class="chat-launcher" id="chatLauncher" aria-label="Ask ReSkilled" aria-expanded="false" aria-controls="chatPanel" onclick="setChatOpen(true)">
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
         <span>Ask ReSkilled</span>
     </button>

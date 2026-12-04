@@ -192,8 +192,13 @@ void main(){
         let radiusCache = new WeakMap();
         let scale = 1, W = 0, H = 0;
 
+        // Size from the canvas itself, not window.innerHeight: on phones the visible
+        // height changes as the address bar slides, and the two can disagree.
+        let cssH = window.innerHeight;
         function resize() {
-            const vw = window.innerWidth, vh = window.innerHeight;
+            const box = canvas.getBoundingClientRect();
+            const vw = box.width || window.innerWidth, vh = box.height || window.innerHeight;
+            cssH = vh;
             const small = vw < 760;
             scale = Math.min(window.devicePixelRatio || 1, 2) * (small ? 0.5 : 0.6);
             W = Math.max(1, Math.round(vw * scale)); H = Math.max(1, Math.round(vh * scale));
@@ -225,7 +230,8 @@ void main(){
         }
 
         function draw(now) {
-            const vh = window.innerHeight;
+            if (Math.abs(canvas.getBoundingClientRect().height - cssH) > 1) resize();
+            const vh = cssH;
             const count = collectGlass(vh);
             const t = reduceMotion ? 12.0 : (now - startTime) / 1000 + 12.0;
             gl.uniform2f(loc.res, W, H);
