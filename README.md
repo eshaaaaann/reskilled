@@ -63,6 +63,7 @@ The default course catalog is copied into the Firestore `courses` collection the
 | POST   | /api/admin/courses/:id/archive | Admin JWT | Remove from new enrollments |
 | POST   | /api/admin/courses/:id/restore | Admin JWT | Restore an archived course |
 | POST   | /api/courses/:id/rating | JWT | Rate a completed course (1–5 stars) |
+| POST   | /api/chat        | Optional JWT | Assistant reply: course suggestions, platform questions and, when signed in, next steps. Paused (423) during an assessment |
 | POST   | /api/messages    | -    | Save contact / feedback message  |
 | GET    | /api/verify/:id  | -    | Certificate check (JSON)         |
 | GET    | /verify/:id      | -    | Certificate check (web page)     |
@@ -75,3 +76,7 @@ A course completes when 80% of the video is watched AND the assessment is passed
 - Firebase key stays on the server (git-ignored / environment variable)
 - Super admin access uses a separately configured bcrypt hash and signed role claim.
 - Assessment focus and fullscreen checks issue three warnings; the fourth detected violation shuts down the attempt and records an admin-visible incident. Clipboard, context-menu and common devtools actions are also monitored. These browser checks are deterrence only; they cannot prevent a determined user from bypassing client-side controls. Use a managed lockdown browser for high-stakes exams.
+
+## Assistant
+
+The "Ask ReSkilled" assistant is rule-based and runs on the server (`chatbot.js`), so it needs no API key. It suggests courses from the live catalog by matching what a teacher describes, answers questions about enrolling, assessments, warnings, certificates and ratings using the server's own rules, and tells a signed-in learner what to do next in each enrolled course. It is hidden while an assessment is open, and the server refuses to answer while the learner has an assessment attempt in progress.

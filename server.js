@@ -22,6 +22,7 @@ if (!process.env.JWT_SECRET) console.warn('⚠  JWT_SECRET not set - using an in
 
 const QUIZ = require('./quizzes');
 const { createCourseCatalog, slug } = require('./courseCatalog');
+const chatbot = require('./chatbot');
 const PASS = 60, WATCH = 0.8;   // pass mark (%) and share of the video that must be watched
 const LEVELS = ['Primary', 'Middle School', 'High School', 'Lecturer', 'Assistant Professor', 'Associate Professor', 'Professor'];
 const SUPER_ADMIN_EMAIL = String(process.env.SUPER_ADMIN_EMAIL || '').trim().toLowerCase();
@@ -343,6 +344,41 @@ app.post('/api/courses/:courseId/rating', userAuth, async (req, res) => {
 });
 
 // ---- Contact / feedback ----
+// ---- Assistant ----
+// Rule-based helper: course suggestions, platform questions and the learner's next steps.
+// It is paused while the learner has an assessment in progress.
+const chatTries = new Map();
+app.post('/api/chat', async (req, res) => {
+  const now = Date.now(), key = req.ip, recent = (chatTries.get(key) || []).filter(x => now - x < 60 * 1000);
+  if (recent.length >= 30) return res.status(429).json({ error: 'Too many messages. Wait a minute and try again.' });
+  recent.push(now); chatTries.set(key, recent);
+  const message = String(req.body?.message || '').slice(0, 500);
+
+  let payload = null;
+  const header = String(req.headers.authorization || '');
+  if (header.startsWith('Bearer ')) { try { payload = jwt.verify(header.slice(7), SECRET); } catch {} }
+
+  let user = null, enrollments = [];
+  if (payload && payload.role !== 'superAdmin') {
+    const ref = users.doc(payload.uid);
+    const [snap, sessions, enrolled] = await Promise.all([
+      ref.get(), ref.collection('quizSessions').where('consumed', '==', false).get(), ref.collection('enrollments').get()
+    ]);
+    const live = sessions.docs.map(d => d.data()).find(q => !q.invalidated && now < (q.expiresAt || 0));
+    if (live) return res.status(423).json({
+      blocked: true,
+      reply: `The assistant is paused while your ${live.courseTitle} assessment is in progress. Submit the assessment, or wait for the attempt to expire, and then ask again.`
+    });
+    if (snap.exists) user = { name: snap.data().name || 'there', level: snap.data().level || '' };
+    enrollments = enrolled.docs.map(d => d.data()).sort((a, b) => (a.at || 0) - (b.at || 0)).map(e => ({
+      course: e.course, done: !!e.done, watched: e.watched || 0, duration: e.duration || 0, best_score: e.best_score ?? -1, cert_id: e.cert_id || null
+    }));
+  }
+
+  const courses = (await catalog.list()).filter(c => c.active).map(({ id, title, description }) => ({ id, title, description }));
+  res.json(chatbot.reply(message, { courses, user, enrollments, rules: { pass: PASS, watch: WATCH, warnings: QUIZ_WARNING_LIMIT } }));
+});
+
 app.post('/api/messages', async (req, res) => {
   const { type, name, email, msg } = req.body || {};
   if (!name || !isEmail(email) || !msg) return res.status(400).json({ error: 'Name, valid email and message are required.' });

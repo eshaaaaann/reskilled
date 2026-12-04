@@ -581,6 +581,89 @@
         .admin-shutdown-course { color: var(--text-2); font-size: 14px; }
         .admin-shutdown-state { color: #f08a8d; font-size: 13px; white-space: nowrap; }
 
+        /* ---------- Assistant ---------- */
+        .chat-launcher {
+            position: fixed; right: 24px; bottom: 24px; z-index: 1400;
+            display: inline-flex; align-items: center; gap: 8px;
+            height: 48px; padding: 0 20px 0 16px;
+            border: 0; border-radius: 14px;
+            background: var(--text); color: var(--bg);
+            font-family: var(--display); font-weight: 500; font-size: 15px;
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .7);
+            cursor: pointer;
+            transition: background-color .15s var(--ease), transform .12s var(--ease);
+        }
+        .chat-launcher:hover { background: #ffffff; }
+        .chat-launcher:active { transform: scale(.98); }
+        body.chat-open .chat-launcher { display: none; }
+        .chat-panel {
+            position: fixed; right: 24px; bottom: 24px; z-index: 1400;
+            width: 384px; height: min(600px, calc(100vh - 112px));
+            display: flex; flex-direction: column;
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            border-radius: var(--r-panel);
+            box-shadow: 0 24px 64px -24px rgba(0, 0, 0, .85);
+            overflow: hidden;
+            animation: chat-rise .25s var(--ease);
+        }
+        .chat-panel[hidden] { display: none; }
+        @keyframes chat-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        /* The assistant is never available during an assessment. */
+        body:has(#quizModal.open) .chat-launcher, body:has(#quizModal.open) .chat-panel { display: none !important; }
+        .chat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 16px 12px 20px; border-bottom: 1px solid var(--line); }
+        .chat-head h2 { font-size: 16px; line-height: 24px; }
+        .chat-head p { color: var(--text-3); font-size: 13px; line-height: 20px; }
+        .chat-close {
+            width: 32px; height: 32px; flex: 0 0 32px;
+            display: grid; place-items: center;
+            border-radius: 8px; border: 1px solid var(--line);
+            background: transparent; color: var(--text-3);
+            font-size: 18px; line-height: 1; cursor: pointer;
+            transition: color .15s var(--ease), background-color .15s var(--ease);
+        }
+        .chat-close:hover { color: var(--text); background: var(--raised); }
+        .chat-log { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; overflow-y: auto; overscroll-behavior: contain; }
+        .chat-msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 22px; white-space: pre-line; overflow-wrap: anywhere; }
+        .chat-msg.bot { align-self: flex-start; background: var(--raised); border-bottom-left-radius: 4px; }
+        .chat-msg.me { align-self: flex-end; background: rgba(242, 177, 63, .14); border-bottom-right-radius: 4px; }
+        .chat-msg.is-paused { background: rgba(242, 177, 63, .1); border: 1px solid rgba(242, 177, 63, .4); }
+        .chat-courses { display: grid; gap: 8px; }
+        .chat-course { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); }
+        .chat-course h3 { margin-bottom: 4px; font-size: 15px; line-height: 20px; }
+        .chat-course p { margin-bottom: 8px; color: var(--text-2); font-size: 13px; line-height: 20px; }
+        .chat-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chat-course button, .chat-actions button, .chat-suggest button {
+            height: 32px; padding: 0 12px;
+            border-radius: 8px; border: 1px solid var(--line-strong);
+            background: var(--raised); color: var(--text);
+            font-family: var(--display); font-weight: 500; font-size: 13px;
+            cursor: pointer; transition: background-color .15s var(--ease), border-color .15s var(--ease);
+        }
+        .chat-course button:hover, .chat-actions button:hover { background: #29273a; }
+        .chat-suggest { display: flex; gap: 8px; padding: 0 20px 12px; overflow-x: auto; scrollbar-width: none; }
+        .chat-suggest:empty { display: none; }
+        .chat-suggest button { flex: 0 0 auto; background: transparent; color: var(--text-2); }
+        .chat-suggest button:hover { color: var(--text); border-color: rgba(238, 236, 243, .3); }
+        .chat-form { display: flex; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
+        .chat-form input {
+            flex: 1; min-width: 0; height: 44px; padding: 0 12px;
+            border-radius: var(--r-control); border: 1px solid var(--line-strong);
+            background: var(--bg); color: var(--text); font-size: 15px;
+            transition: border-color .15s var(--ease), box-shadow .15s var(--ease);
+        }
+        .chat-form input::placeholder { color: #6c687c; }
+        .chat-form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(242, 177, 63, .2); }
+        .chat-form button { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border: 0; border-radius: var(--r-control); background: var(--accent); color: var(--on-accent); cursor: pointer; transition: background-color .15s var(--ease); }
+        .chat-form button:hover { background: var(--accent-hi); }
+        .chat-form button:disabled { opacity: .5; cursor: default; }
+        .course-card.is-highlight { border-color: var(--accent); }
+        @media (prefers-reduced-motion: reduce) { .chat-panel { animation: none; } }
+        @media (max-width: 560px) {
+            .chat-launcher { right: 16px; bottom: 16px; }
+            .chat-panel { right: 8px; left: 8px; bottom: 8px; width: auto; height: min(640px, calc(100vh - 16px)); }
+        }
+
         /* ---------- Toast ---------- */
         .toast {
             position: fixed;
@@ -954,6 +1037,24 @@
         <button class="btn btn-register" onclick="downloadCert()">Download certificate (PNG)</button>
     </div></div>
 
+    <button class="chat-launcher" id="chatLauncher" aria-expanded="false" aria-controls="chatPanel" onclick="setChatOpen(true)">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+        <span>Ask ReSkilled</span>
+    </button>
+    <section class="chat-panel" id="chatPanel" role="dialog" aria-labelledby="chatTitle" hidden>
+        <header class="chat-head">
+            <div><h2 id="chatTitle">ReSkilled assistant</h2><p>Courses, your progress and how things work</p></div>
+            <button class="chat-close" onclick="setChatOpen(false, true)" aria-label="Close assistant">&times;</button>
+        </header>
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        <div class="chat-suggest" id="chatSuggest"></div>
+        <form class="chat-form" id="chatForm">
+            <label class="sr-only" for="chatInput">Message</label>
+            <input id="chatInput" autocomplete="off" maxlength="500" placeholder="Describe a classroom situation">
+            <button type="submit" id="chatSend" aria-label="Send"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
+        </form>
+    </section>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script>
 
@@ -993,6 +1094,7 @@
             if (id === 'dashModal') renderDash();
             if (id === 'adminModal') loadAdminOverview();
             ['lErr','rErr','cErr','aErr','ratingErr'].forEach(e => $(e).textContent = '');
+            if (id === 'quizModal') setChatOpen(false);
             $(id).classList.add('open');
         }
         document.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModals(); }));
@@ -1500,6 +1602,96 @@
                 setTimeout(() => overlay.remove(), 1200);
             });
         }
+
+        /* ---------- Assistant ---------- */
+        // Talks to /api/chat. Never available while an assessment is open (the server checks too).
+        const chat = { started: false, busy: false };
+        const chatAllowed = () => !quizMonitoring && !$('quizModal').classList.contains('open');
+        function setChatOpen(open, returnFocus) {
+            if (open && !chatAllowed()) return;
+            $('chatPanel').hidden = !open;
+            $('chatLauncher').setAttribute('aria-expanded', String(open));
+            document.body.classList.toggle('chat-open', open);
+            if (open) {
+                if (!chat.started) { chat.started = true; askChat('', true); }
+                setTimeout(() => $('chatInput').focus(), 0);
+            } else if (returnFocus) $('chatLauncher').focus();
+        }
+        function chatAdd(node) { const log = $('chatLog'); log.appendChild(node); log.scrollTop = log.scrollHeight; return node; }
+        function chatText(who, text, extra) {
+            const p = document.createElement('p');
+            p.className = 'chat-msg ' + who + (extra ? ' ' + extra : '');
+            p.textContent = text;
+            return chatAdd(p);
+        }
+        function chatButton(label, onClick) {
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', onClick); return b;
+        }
+        const CHAT_ACTIONS = {
+            login: () => openModal('loginModal'),
+            register: () => openModal('registerModal'),
+            dashboard: () => user() ? openModal('dashModal') : openModal('loginModal'),
+            courses: () => { goToPage(3); if (window.matchMedia('(max-width: 560px)').matches) setChatOpen(false); },
+            contact: () => openContact('Contact')
+        };
+        function showCourse(title) {
+            goToPage(3);
+            if (window.matchMedia('(max-width: 560px)').matches) setChatOpen(false);
+            const card = [...document.querySelectorAll('#coursesGrid .course-card')].find(c => cardTitle(c) === title);
+            if (!card) return;
+            card.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            card.classList.add('is-highlight');
+            setTimeout(() => card.classList.remove('is-highlight'), 2000);
+        }
+        function chatRender(d) {
+            chatText('bot', d.reply || '');
+            if (d.courses && d.courses.length) {
+                const list = document.createElement('div'); list.className = 'chat-courses';
+                d.courses.forEach(c => {
+                    const item = document.createElement('article'); item.className = 'chat-course';
+                    const h = document.createElement('h3'); h.textContent = c.title;
+                    const p = document.createElement('p'); p.textContent = c.description || '';
+                    item.append(h, p, chatButton(c.enrolled ? 'Open in courses' : 'View course', () => showCourse(c.title)));
+                    list.appendChild(item);
+                });
+                chatAdd(list);
+            }
+            if (d.actions && d.actions.length) {
+                const row = document.createElement('div'); row.className = 'chat-actions';
+                d.actions.forEach(a => CHAT_ACTIONS[a.action] && row.appendChild(chatButton(a.label, CHAT_ACTIONS[a.action])));
+                chatAdd(row);
+            }
+            const sug = $('chatSuggest'); sug.innerHTML = '';
+            (d.suggestions || []).forEach(s => sug.appendChild(chatButton(s, () => askChat(s))));
+        }
+        async function askChat(message, silent) {
+            message = String(message || '').trim();
+            if (chat.busy || !chatAllowed() || (!message && !silent)) return;
+            if (!silent) chatText('me', message);
+            chat.busy = true; $('chatSend').disabled = true;
+            try {
+                const r = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: Object.assign({ 'Content-Type': 'application/json' }, tok() ? { Authorization: 'Bearer ' + tok() } : {}),
+                    body: JSON.stringify({ message })
+                });
+                let d = {}; try { d = await r.json(); } catch (e) {}
+                if (r.status === 423) chatText('bot', d.reply, 'is-paused');
+                else if (!r.ok) chatText('bot', d.error || 'The assistant is not available right now. Try again in a moment.');
+                else chatRender(d);
+            } catch (e) {
+                chatText('bot', 'The assistant could not reach the server. Check your connection and try again.');
+            } finally {
+                chat.busy = false; $('chatSend').disabled = false;
+            }
+        }
+        $('chatForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const input = $('chatInput'), message = input.value;
+            input.value = '';
+            askChat(message);
+        });
+        $('chatPanel').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); setChatOpen(false, true); } });
 
         playIntro();
         $('year').textContent = new Date().getFullYear();
